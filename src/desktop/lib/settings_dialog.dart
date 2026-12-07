@@ -164,7 +164,7 @@ class _SettingsDialogState extends State<AppSettingsPanel> {
           OutlinedButton.icon(onPressed: _busy ? null : widget.onLock, icon: const Icon(Icons.lock_outline_rounded), label: const Text('锁定应用')),
           const SizedBox(height: 16),
         ],
-        const Text('Island 1.6.0', style: TextStyle(fontSize: 12, color: ChatColors.muted)),
+        const Text('Island 1.6.1', style: TextStyle(fontSize: 12, color: ChatColors.muted)),
         if (_error != null)
           Padding(
             padding: const EdgeInsets.only(top: 10),
@@ -193,7 +193,7 @@ class _SettingsDialogState extends State<AppSettingsPanel> {
           SizedBox(width: 12),
           Text('设置'),
           Spacer(),
-          Text('1.6.0', style: TextStyle(fontSize: 13, color: ChatColors.muted)),
+          Text('1.6.1', style: TextStyle(fontSize: 13, color: ChatColors.muted)),
         ],
       ),
       content: SizedBox(width: 470, child: SingleChildScrollView(child: content)),

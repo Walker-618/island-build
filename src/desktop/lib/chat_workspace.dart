@@ -818,6 +818,11 @@ class _ChatWorkspaceState extends State<ChatWorkspace> with WidgetsBindingObserv
         if (Platform.isWindows) const PopupMenuItem(value: 'reveal', child: Text('打开所在文件夹')),
         const PopupMenuItem(value: 'export', child: Text('另存为')),
         const PopupMenuItem(value: 'favorite', child: Text('收藏')),
+        const PopupMenuDivider(),
+        const PopupMenuItem(
+          value: 'delete',
+          child: Text('删除', style: TextStyle(color: Color(0xffd34e4e))),
+        ),
       ],
     );
     if (!mounted) return;
@@ -825,6 +830,7 @@ class _ChatWorkspaceState extends State<ChatWorkspace> with WidgetsBindingObserv
     if (action == 'reveal') await _revealAttachment(item);
     if (action == 'export') await _export(item, saveAs: true);
     if (action == 'favorite') await _favoriteMessage(message);
+    if (action == 'delete') await _delete(message);
   }
 
   Future<void> _favoriteAttachmentMenu(Map<String, dynamic> item, Offset location) async {
@@ -1024,49 +1030,49 @@ class _ChatWorkspaceState extends State<ChatWorkspace> with WidgetsBindingObserv
                       ? ChatColors.paleGreen
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(10),
-                  child: InkWell(
-                    key: ValueKey('room-${room['id']}'),
-                    borderRadius: BorderRadius.circular(10),
-                    onSecondaryTapDown: _sending ? null : (details) => unawaited(_roomMenu(room['id'] as String, details.globalPosition)),
-                    onLongPress: _sending
-                        ? null
-                        : () => unawaited(_roomMenu(room['id'] as String, (context.findRenderObject()! as RenderBox).localToGlobal(Offset.zero))),
-                    onTap: _sending ? null : () => _selectRoom(roomIndex),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 15),
-                      child: Row(
-                        children: [
-                          _avatar(i),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        _displayRoomName(room),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  child: GestureDetector(
+                    onLongPressStart: _sending ? null : (details) => unawaited(_roomMenu(room['id'] as String, details.globalPosition)),
+                    child: InkWell(
+                      key: ValueKey('room-${room['id']}'),
+                      borderRadius: BorderRadius.circular(10),
+                      onSecondaryTapDown: _sending ? null : (details) => unawaited(_roomMenu(room['id'] as String, details.globalPosition)),
+                      onTap: _sending ? null : () => _selectRoom(roomIndex),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 15),
+                        child: Row(
+                          children: [
+                            _avatar(i),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          _displayRoomName(room),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                                        ),
                                       ),
-                                    ),
-                                    if (pinned) const Icon(Icons.push_pin_rounded, size: 13, color: ChatColors.green),
-                                    Text(_clock(last?['time']), style: const TextStyle(fontSize: 10, color: ChatColors.muted)),
-                                  ],
-                                ),
-                                const SizedBox(height: 5),
-                                Text(
-                                  last == null ? '消息和文件，随手发送' : messageSummary(last),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 12, color: ChatColors.muted),
-                                ),
-                              ],
+                                      if (pinned) const Icon(Icons.push_pin_rounded, size: 13, color: ChatColors.green),
+                                      Text(_clock(last?['time']), style: const TextStyle(fontSize: 10, color: ChatColors.muted)),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 5),
+                                  Text(
+                                    last == null ? '消息和文件，随手发送' : messageSummary(last),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 12, color: ChatColors.muted),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
