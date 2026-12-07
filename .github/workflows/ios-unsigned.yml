@@ -1,0 +1,60 @@
+name: Build iOS IPA for local signing
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 35
+    env:
+      CI: 'true'
+      FLUTTER_SUPPRESS_ANALYTICS: 'true'
+    steps:
+      - name: Checkout build source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Flutter SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="$RUNNER_TEMP/lanchat-flutter"
+          echo "PUB_CACHE=$RUNNER_TEMP/pub-cache" >> "$GITHUB_ENV"
+          git init "$sdk"
+          git -C "$sdk" remote add origin https://github.com/flutter/flutter.git
+          git -C "$sdk" fetch --depth 1 origin 00b0c91f06209d9e4a41f71b7a512d6eb3b9c694
+          git -C "$sdk" checkout --detach FETCH_HEAD
+          test "$(git -C "$sdk" rev-parse HEAD)" = 00b0c91f06209d9e4a41f71b7a512d6eb3b9c694
+          # A SHA-only shallow checkout has no release tag; Flutter otherwise
+          # reports 0.0.0-unknown and rejects its own plugin SDK constraints.
+          git -C "$sdk" tag 3.41.9
+          echo "$sdk/bin" >> "$GITHUB_PATH"
+          "$sdk/bin/flutter" --version
+          xcodebuild -version
+      - name: Check sync and storage rules
+        working-directory: src/sync_core
+        run: |
+          dart pub get --enforce-lockfile
+          dart analyze
+          dart test
+      - name: Check application
+        working-directory: src/desktop
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter analyze --no-pub
+          flutter test --no-pub
+      - name: Build real device app and package unsigned IPA
+        run: bash scripts/build-ios.sh
+      - name: Upload IPA for the user's signing tool
+        uses: actions/upload-artifact@v4
+        with:
+          name: Island-unsigned-ios
+          path: |
+            releases/Island-*-ios-unsigned.ipa
+            releases/Island-*-ios-unsigned.ipa.sha256
+          if-no-files-found: error
+          retention-days: 7

@@ -1,0 +1,32 @@
+# 构建结果与本机状态
+build/
+.dart_tool/
+**/Pods/
+**/DerivedData/
+releases/*
+!releases/.gitkeep
+
+# 密钥、签名材料、运行数据和个人文件不得入库
+*.p12
+*.pfx
+*.mobileprovision
+*.key
+*.keystore
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+.env
+.env.*
+runtime-data/
+private-backups/
+.tools/
+upstream/
+/src/client/
+*.vault
+*.vault.next
+*.vault.lock
+*.vault.drafts
+*.vault.drafts.next
+*.vault.attachments/
